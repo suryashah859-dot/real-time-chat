@@ -50,7 +50,20 @@ function Chat({ session, onLogout }) {
   useEffect(() => {
     api.defaults.headers.common.Authorization = `Bearer ${session.token}`;
     api.get("/users").then(({data})=>setUsers(data)).catch(()=>setError("Could not load contacts."));
-    const socket = io(API, { auth: { token: session.token } });
+    // Vercel needs the WebSocket transport instead of the default long-polling
+const socket = io(API, {
+  auth: { token: session.token },
+  transports: ["websocket"],
+});
+
+// Reload history after a reconnect so that no message is missed
+socket.on("connect", () => {
+  if (active) {
+    api.get(`/messages/${active.id}`)
+      .then(({ data }) => setMessages(data))
+      .catch(() => setError("Could not load conversation."));
+  }
+});
     socketRef.current = socket;
     socket.on("users:online", setOnline);
     socket.on("message:new", message => {
