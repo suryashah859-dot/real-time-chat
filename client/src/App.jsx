@@ -45,7 +45,11 @@ function Chat({ session, onLogout }) {
   const [error, setError] = useState("");
   const socketRef = useRef(null);
   const bottomRef = useRef(null);
-  const filtered = useMemo(()=>users.filter(u=>u.username.toLowerCase().includes(search.toLowerCase())),[users,search]);
+  // Skip records without a username so that one bad record cannot crash the app
+const filtered = useMemo(
+  () => users.filter(u => u.username?.toLowerCase().includes(search.toLowerCase())),
+  [users, search]
+);
 
   useEffect(() => {
     api.defaults.headers.common.Authorization = `Bearer ${session.token}`;
