@@ -1,5 +1,11 @@
 # Real-Time Chat Application
 
+## Live Demo
+
+**[Open Pulse Chat](https://real-time-chat-client-two.vercel.app)**
+
+Register two accounts (use a normal window and an incognito window) to try real-time messaging.
+
 A MERN-based real-time messaging application inspired by the architecture and learning goals of [koolkishan/chat-app-react-nodejs](https://github.com/koolkishan/chat-app-react-nodejs). This is an independently written starter project, not a copy of that repository.
 
 ## Features
