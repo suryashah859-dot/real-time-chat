@@ -49,7 +49,16 @@ function Chat({ session, onLogout }) {
 
   useEffect(() => {
     api.defaults.headers.common.Authorization = `Bearer ${session.token}`;
-    api.get("/users").then(({data})=>setUsers(data)).catch(()=>setError("Could not load contacts."));
+    api.get("/users")
+  .then(({ data }) => {
+    // Guard against a non-array response, which would crash the contact list
+    if (Array.isArray(data)) setUsers(data);
+    else {
+      console.error("Unexpected /users response:", data);
+      setError("Could not load contacts.");
+    }
+  })
+  .catch(() => setError("Could not load contacts."));
     // Vercel needs the WebSocket transport instead of the default long-polling
 const socket = io(API, {
   auth: { token: session.token },
@@ -83,7 +92,10 @@ socket.on("connect", () => {
     if (!active) { setMessages([]); return; }
     api.get(`/messages/${active.id}`).then(({data})=>setMessages(data)).catch(()=>setError("Could not load conversation."));
   }, [active?.id]);
-  useEffect(()=>bottomRef.current?.scrollIntoView({behavior:"smooth"}),[messages]);
+  
+  useEffect(() => {
+  bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+}, [messages]);
 
   const send = e => {
     e.preventDefault();
